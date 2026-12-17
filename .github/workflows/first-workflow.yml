@@ -1,3 +1,4 @@
+
 name: Python CI
 
 on:
@@ -16,6 +17,16 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Run Linter
+        run: ruff check .
+
+      - name: Run tests
+        run: python -m unittest -v
+
 
       - name: Run tests
         run: python -m unittest -v
