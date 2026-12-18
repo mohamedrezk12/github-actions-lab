@@ -9,21 +9,15 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install Ruff
-        run: pip install ruff
-
-      - name: Run Linter
-        run: ruff check .
+      - run: pip install ruff
+      - run: ruff check .
 
   test:
     runs-on: ubuntu-latest
@@ -34,13 +28,24 @@ jobs:
         python-version: ['3.10', '3.11', '3.12']
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
 
-      - name: Run tests
-        run: python -m unittest -v
+      - run: python -m unittest -v
+
+      - name: Create test report
+        if: always()
+        run: |
+          mkdir -p reports
+          echo "Tests completed on Python ${{ matrix.python-version }}" > reports/test-report.txt
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-python-${{ matrix.python-version }}
+          path: reports/test-report.txt
