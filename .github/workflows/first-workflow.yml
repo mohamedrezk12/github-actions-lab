@@ -44,7 +44,3 @@ jobs:
 
       - name: Run tests
         run: python -m unittest -v
-        with:
-          python-version: '3.12'
-
-      - run: python -m unittest -v
